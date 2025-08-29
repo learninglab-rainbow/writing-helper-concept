@@ -1,6 +1,10 @@
 import Image from "next/image";
+import { SignedIn, SignedOut, SignInButton, SignUpButton } from '@clerk/nextjs';
+import { currentUser } from '@clerk/nextjs/server';
+import Link from 'next/link';
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
@@ -12,6 +16,43 @@ export default function Home() {
           height={38}
           priority
         />
+        
+        <SignedOut>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 max-w-2xl">
+            <h2 className="text-2xl font-semibold text-blue-800 mb-3">Welcome, Guest! 👋</h2>
+            <p className="text-blue-700 mb-4">Sign up or sign in to access exclusive features and your secret area.</p>
+            <div className="flex gap-4">
+              <SignInButton>
+                <button className="bg-blue-600 text-white rounded-full font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 cursor-pointer hover:bg-blue-700">
+                  Sign In
+                </button>
+              </SignInButton>
+              <SignUpButton>
+                <button className="bg-[#6c47ff] text-white rounded-full font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 cursor-pointer hover:bg-[#5a3dd6]">
+                  Sign Up
+                </button>
+              </SignUpButton>
+            </div>
+          </div>
+        </SignedOut>
+
+        <SignedIn>
+          <div className="bg-green-50 border border-green-200 rounded-lg p-6 max-w-2xl">
+            <h2 className="text-2xl font-semibold text-green-800 mb-3">
+              Welcome back, {user?.firstName || user?.username || 'User'}! 🎉
+            </h2>
+            <p className="text-green-700 mb-4">
+              Great to see you again! You now have access to exclusive features.
+            </p>
+            <Link 
+              href="/secret"
+              className="inline-block bg-green-600 text-white rounded-full font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 cursor-pointer hover:bg-green-700 leading-10"
+            >
+              🔐 Visit Secret Page
+            </Link>
+          </div>
+        </SignedIn>
+
         <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
           <li className="mb-2 tracking-[-.01em]">
             Get started by editing{" "}
